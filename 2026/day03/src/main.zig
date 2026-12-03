@@ -25,8 +25,6 @@ pub fn main(init: std.process.Init) !void {
 
     var y: usize = 0;
     while (try reader.interface.takeDelimiter('\n')) |line| {
-        // std.debug.print("full line: {s}\n", .{line});
-
         var row: ArrayList(Tile) = .empty;
         for (line, 0..) |tile, x| {
             const tileType: TileType = switch (tile) {
@@ -43,20 +41,39 @@ pub fn main(init: std.process.Init) !void {
     const height = map.items.len;
     const width = map.getLast().items.len;
 
-    var squares: u32 = 0;
-
-    // std.debug.print("H: {d} W: {d}\n", .{ height, width });
+    var squaresPart1: u32 = 0;
+    var squaresPart2: u32 = 0;
     for (map.items) |row| {
         for (row.items) |tile| {
             switch (tile.tileType) {
                 .tree => {
-                    // std.debug.print("tree at [{d},{d}]\n", .{ tile.y, tile.x });
+                    // part 1
                     const gap = @min(height - tile.y, width - tile.x);
                     for (1..gap) |n| {
-                        // std.debug.print("checking square a: [{d},{d}], b: [{d},{d}], c: [{d},{d}], d: [{d},{d}]\n", .{ tile.y, tile.x, tile.y + n, tile.x, tile.y, tile.x + n, tile.y + n, tile.x + n });
                         if (row.items[tile.x + n].tileType == .tree and map.items[tile.y + n].items[tile.x].tileType == .tree and map.items[tile.y + n].items[tile.x + n].tileType == .tree) {
-                            // std.debug.print("fuck, one square, total {d}\n", .{squares});
-                            squares += 1;
+                            squaresPart1 += 1;
+                        }
+                    }
+                    // part 2
+                    // tile is top left, look for lower left corners
+                    for (0..tile.x) |xx| {
+                        for (tile.y + 1..height) |yy| {
+                            const candidate = map.items[yy].items[xx];
+                            switch (candidate.tileType) {
+                                .tree => {
+                                    // top right = [tile.y-(tile.x-xx),tile.x+(y-tile.y)]
+                                    // lower right = [yy-(tile.x-xx),xx+(y-tile.y)]
+                                    const shiftVertical = tile.x - xx;
+                                    const shiftHorizontal = yy - tile.y;
+                                    // std.debug.print("v: {d} h: {d}\n", .{ shiftVertical, shiftHorizontal });
+                                    // std.debug.print("trying out [{d}, {d}], [{d}, {d}], [{d}, {d}], [{d}, {d}]\n", .{ tile.y, tile.x, yy, xx, tile.y + shiftVertical, tile.x + shiftHorizontal, yy + shiftVertical, xx + shiftHorizontal });
+
+                                    if (tile.y + shiftVertical < height and tile.x + shiftHorizontal < width and yy + shiftVertical < height and xx + shiftHorizontal < width) {
+                                        if (map.items[tile.y + shiftVertical].items[tile.x + shiftHorizontal].tileType == .tree and map.items[yy + shiftVertical].items[xx + shiftHorizontal].tileType == .tree) squaresPart2 += 1;
+                                    }
+                                },
+                                else => {},
+                            }
                         }
                     }
                 },
@@ -64,5 +81,5 @@ pub fn main(init: std.process.Init) !void {
             }
         }
     }
-    std.debug.print("squares: {d}", .{squares});
+    std.debug.print("part 1: {d}, part 2: {d}", .{ squaresPart1, squaresPart1 + squaresPart2 });
 }
