@@ -1,12 +1,9 @@
 const std = @import("std");
 const Io = std.Io;
 
-const day02 = @import("day02");
-
 const waypoints = "roygbv";
 
 pub fn main(init: std.process.Init) !void {
-
     // In order to do I/O operations need an `Io` instance.
     const io = init.io;
 
