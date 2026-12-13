@@ -102,7 +102,6 @@ fn oct(num: u32) u32 {
         const pw = std.math.pow(u32, 8, i);
         res += ((n / pw) * std.math.pow(u32, 10, i));
         n %= pw;
-        // std.debug.print("num = {d} ; div = {d} ; rem = {d} \n", .{ n, res, n });
     }
     return res;
 }
