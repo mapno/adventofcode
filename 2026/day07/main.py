@@ -1,5 +1,3 @@
-import re
-
 from z3 import *
 
 def main():
@@ -29,7 +27,6 @@ def main():
 
         if s.check() == sat:
             model = s.model()
-            # print(model)
             print(f'SHOVEL at {model[Real(f"x_SHOVEL")]},{model[Real(f"y_SHOVEL")]}')
             print(f'X at {model[Real(f"x_X")]},{model[Real(f"y_X")]}')
         else:
